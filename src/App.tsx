@@ -1002,6 +1002,14 @@ function App() {
                 derechos humanos en Colombia.
               </p>
 
+              <a
+                href="#dia-de-los-derechos-humanos"
+                className="mb-6 flex w-fit flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-amber-300 bg-slate-950 px-4 py-3 text-base font-semibold text-white shadow-lg hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2"
+              >
+                <span className="text-amber-300">10 de diciembre</span>
+                <span>Celebra con nosotros el Día de los Derechos Humanos</span>
+              </a>
+
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <Button
                   onClick={() => scrollToSection('afiches')}
@@ -1071,6 +1079,41 @@ function App() {
           <div className="w-6 h-10 border-2 border-white/50 rounded-full flex justify-center">
             <div className="w-1.5 h-3 bg-white/70 rounded-full mt-2"></div>
           </div>
+        </div>
+      </section>
+
+      <section
+        id="dia-de-los-derechos-humanos"
+        aria-labelledby="titulo-dia-derechos-humanos"
+        className="scroll-mt-28 border-y border-amber-400/40 bg-gradient-to-br from-slate-950 via-blue-950 to-slate-950 py-12 text-white sm:py-16 lg:py-20"
+      >
+        <div className="mx-auto grid max-w-6xl items-center gap-9 px-4 sm:px-6 md:grid-cols-2 lg:gap-16 lg:px-8">
+          <div>
+            <time dateTime="2026-12-10" className="inline-block rounded-full border border-amber-300/60 bg-amber-300/10 px-4 py-2 text-sm font-bold uppercase tracking-widest text-amber-200">
+              10 de diciembre de 2026
+            </time>
+            <h2 id="titulo-dia-derechos-humanos" className="mt-5 text-4xl font-extrabold leading-tight sm:text-5xl">
+              Día Internacional de los <span className="text-amber-300">Derechos Humanos</span>
+            </h2>
+            <p className="mt-5 text-xl font-semibold text-white">
+              Los derechos humanos son de todas las personas, sin excepción.
+            </p>
+            <p className="mt-3 text-base leading-relaxed text-blue-100">
+              Desde la Fundación Capítulo Unidos por los Derechos Humanos Colombia, te invitamos a celebrar este día aprendiendo a reconocer tus derechos y a respetar los de los demás. La dignidad, la igualdad, la justicia y la libertad se defienden todos los días.
+            </p>
+            <a href="/derechos-humanos/" className="mt-7 inline-flex min-h-12 items-center rounded-xl bg-amber-300 px-5 py-3 font-bold text-slate-950 hover:bg-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-blue-950">
+              Conoce los 30 derechos humanos
+            </a>
+          </div>
+          <img
+            src="/celebracion-derechos-humanos-2026.webp"
+            alt="Afiche de la Fundación: una comunidad diversa celebra el Día Internacional de los Derechos Humanos y destaca la igualdad, la libertad, la justicia, la dignidad, la protección y la inclusión."
+            width={1404}
+            height={1536}
+            loading="lazy"
+            decoding="async"
+            className="mx-auto block h-auto w-full max-w-lg rounded-xl border border-amber-300/50 shadow-2xl"
+          />
         </div>
       </section>
 
