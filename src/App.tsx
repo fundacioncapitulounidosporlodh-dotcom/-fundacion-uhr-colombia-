@@ -147,6 +147,12 @@ function App() {
   const posterTouch = useRef<{ x: number; y: number } | null>(null);
   const posterSwipeTime = useRef(-Infinity);
 
+  useEffect(() => {
+    if (window.location.hash !== '#afiches') return;
+    const frame = requestAnimationFrame(() => document.getElementById('afiches')?.scrollIntoView());
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
   const afichesList = [
     {
       num: 1,
@@ -2552,6 +2558,7 @@ function App() {
                 const half = Math.floor(count / 2);
                 const offset = (index - selectedAficheIndex + count + half) % count - half;
                 const current = offset === 0;
+                const label = afiche.subtitle.replace('Art.', 'Artículo').replace(' #', ' · Parte ');
                 return (
                   <button
                     key={afiche.file}
@@ -2560,7 +2567,7 @@ function App() {
                     data-position={Math.max(-2, Math.min(2, offset))}
                     tabIndex={current ? 0 : -1}
                     aria-hidden={!current}
-                    aria-label={`Ampliar afiche del artículo ${afiche.num}`}
+                    aria-label={`Ampliar afiche: ${label}`}
                     onClick={(event) => {
                       if (event.detail > 0 && Date.now() - posterSwipeTime.current < 400) return;
                       if (current) openGallery(index);
@@ -2576,28 +2583,28 @@ function App() {
                         alt=""
                       />
                     )}
-                    <span className="poster-caption"><strong>Artículo {afiche.num}</strong><span>Ampliar afiche</span></span>
+                    <span className="poster-caption"><strong>{label}</strong><span>Ampliar afiche</span></span>
                   </button>
                 );
               })}
             </div>
             <div className="poster-controls">
               <button type="button" onClick={prevAfiche} aria-label="Artículo anterior"><span aria-hidden="true">‹</span></button>
-              <p aria-live="polite" aria-atomic="true">Artículo {afichesList[selectedAficheIndex].num} de {afichesList.length}</p>
+              <p aria-live="polite" aria-atomic="true">Afiche {selectedAficheIndex + 1} de {afichesList.length}</p>
               <button type="button" onClick={nextAfiche} aria-label="Artículo siguiente"><span aria-hidden="true">›</span></button>
             </div>
             <p className="mt-3 text-center text-sm text-slate-200 sm:hidden">Desliza hacia los lados para cambiar de afiche.</p>
           </div>
 
           <details className="poster-index mx-auto mt-7 max-w-6xl">
-            <summary>Ver los 30 afiches y descargar</summary>
+            <summary>Ver todos los afiches y descargar</summary>
           <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 xl:grid-cols-5">
             {afichesList.map((afiche, index) => (
               <Card
                 key={`${afiche.subtitle}-${index}`}
                 className="poster-index-card overflow-hidden"
               >
-                <button type="button" aria-label={`Ampliar afiche del artículo ${afiche.num}`} onClick={() => openGallery(index)} className="group relative block aspect-[3/4] w-full overflow-hidden bg-black/30 focus-visible:outline focus-visible:-outline-offset-4 focus-visible:outline-amber-300">
+                <button type="button" aria-label={`Ampliar afiche: ${afiche.subtitle.replace('Art.', 'Artículo').replace(' #', ' · Parte ')}`} onClick={() => openGallery(index)} className="group relative block aspect-[3/4] w-full overflow-hidden bg-black/30 focus-visible:outline focus-visible:-outline-offset-4 focus-visible:outline-amber-300">
                   <img loading="lazy" decoding="async"
                     src={
                       '/afiches/previews/' +
@@ -2625,7 +2632,7 @@ function App() {
                   </div>
                 </button>
                 <CardContent className="p-4">
-                  <h3 className="mb-3 text-sm font-bold text-amber-200">Artículo {afiche.num}</h3>
+                  <h3 className="mb-3 text-sm font-bold text-amber-200">{afiche.subtitle.replace('Art.', 'Artículo').replace(' #', ' · Parte ')}</h3>
                   <a
                     href={'/afiches/' + afiche.file}
                     download={afiche.file}
