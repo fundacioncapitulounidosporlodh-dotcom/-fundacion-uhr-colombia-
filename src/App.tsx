@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef, type CSSProperties } from 'react';
 import './App.css';
 import {
   Menu,
@@ -143,6 +143,9 @@ function App() {
   // Galería de Afiches - Lightbox
   const [isGalleryOpen, setIsGalleryOpen] = useState(false);
   const [selectedAficheIndex, setSelectedAficheIndex] = useState(0);
+  const [posterDrag, setPosterDrag] = useState(0);
+  const posterTouch = useRef<{ x: number; y: number } | null>(null);
+  const posterSwipeTime = useRef(-Infinity);
 
   const afichesList = [
     {
@@ -2482,39 +2485,126 @@ function App() {
       {/* Afiches Section */}
       <section
         id="afiches"
-        className="py-20 bg-gradient-to-br from-purple-50 to-pink-50"
+        className="poster-gallery scroll-mt-24 py-14 sm:py-20"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <div className="inline-flex items-center px-4 py-2 bg-purple-100 rounded-full mb-4">
-              <FileText className="w-4 h-4 text-purple-600 mr-2" />
-              <span className="text-purple-700 text-sm font-medium">
-                Afiches Educativos
-              </span>
-            </div>
-            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">
+          <div className="mx-auto mb-7 max-w-3xl text-center">
+            <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-amber-200">Afiches educativos</p>
+            <h2 className="poster-heading mb-4 text-2xl font-bold sm:text-4xl" id="poster-gallery-heading">
               Afiches de Derechos Humanos
             </h2>
-            <p className="text-gray-600 text-lg max-w-2xl mx-auto">
-              Articulos 1 al 30 de la Declaracion Universal de Derechos Humanos
-            </p>
+            <p className="text-base text-slate-200">Recorre los 30 artículos de la Declaración Universal de Derechos Humanos.</p>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+          <div
+            role="region"
+            aria-roledescription="carrusel"
+            aria-labelledby="poster-gallery-heading"
+            onKeyDown={(event) => {
+              if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                event.preventDefault();
+                const carousel = event.currentTarget;
+                const fromSlide = event.target instanceof HTMLElement && event.target.classList.contains('poster-slide');
+                if (event.key === 'ArrowLeft') prevAfiche();
+                else nextAfiche();
+                if (fromSlide) requestAnimationFrame(() => carousel.querySelector<HTMLButtonElement>('[data-position="0"]')?.focus({ preventScroll: true }));
+              }
+            }}
+          >
+            <div
+              className="poster-stage"
+              data-dragging={posterDrag !== 0}
+              style={{ '--poster-drag': `${posterDrag}px` } as CSSProperties}
+              onTouchStart={(event) => {
+                if (event.touches.length !== 1) return;
+                const touch = event.touches[0];
+                posterTouch.current = { x: touch.clientX, y: touch.clientY };
+              }}
+              onTouchMove={(event) => {
+                const start = posterTouch.current;
+                if (!start || event.touches.length !== 1) return;
+                const touch = event.touches[0];
+                const dx = touch.clientX - start.x;
+                if (Math.abs(dx) > Math.abs(touch.clientY - start.y) && Math.abs(dx) > 8) {
+                  setPosterDrag(Math.max(-100, Math.min(100, dx * 0.65)));
+                }
+              }}
+              onTouchEnd={(event) => {
+                const start = posterTouch.current;
+                const touch = event.changedTouches[0];
+                posterTouch.current = null;
+                setPosterDrag(0);
+                if (!start || !touch) return;
+                const dx = touch.clientX - start.x;
+                if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(touch.clientY - start.y)) {
+                  posterSwipeTime.current = Date.now();
+                  if (dx < 0) nextAfiche();
+                  else prevAfiche();
+                }
+              }}
+              onTouchCancel={() => {
+                posterTouch.current = null;
+                setPosterDrag(0);
+              }}
+            >
+              {afichesList.map((afiche, index) => {
+                const count = afichesList.length;
+                const half = Math.floor(count / 2);
+                const offset = (index - selectedAficheIndex + count + half) % count - half;
+                const current = offset === 0;
+                return (
+                  <button
+                    key={afiche.file}
+                    type="button"
+                    className="poster-slide"
+                    data-position={Math.max(-2, Math.min(2, offset))}
+                    tabIndex={current ? 0 : -1}
+                    aria-hidden={!current}
+                    aria-label={`Ampliar afiche del artículo ${afiche.num}`}
+                    onClick={(event) => {
+                      if (event.detail > 0 && Date.now() - posterSwipeTime.current < 400) return;
+                      if (current) openGallery(index);
+                      else setSelectedAficheIndex(index);
+                    }}
+                  >
+                    {Math.abs(offset) <= 2 && (
+                      <img
+                        loading="lazy"
+                        decoding="async"
+                        draggable={false}
+                        src={'/afiches/previews/' + afiche.file.replace(/\.(jpg|png)$/i, '.webp')}
+                        alt=""
+                      />
+                    )}
+                    <span className="poster-caption"><strong>Artículo {afiche.num}</strong><span>Ampliar afiche</span></span>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="poster-controls">
+              <button type="button" onClick={prevAfiche} aria-label="Artículo anterior"><span aria-hidden="true">‹</span></button>
+              <p aria-live="polite" aria-atomic="true">Artículo {afichesList[selectedAficheIndex].num} de {afichesList.length}</p>
+              <button type="button" onClick={nextAfiche} aria-label="Artículo siguiente"><span aria-hidden="true">›</span></button>
+            </div>
+            <p className="mt-3 text-center text-sm text-slate-200 sm:hidden">Desliza hacia los lados para cambiar de afiche.</p>
+          </div>
+
+          <details className="poster-index mx-auto mt-7 max-w-6xl">
+            <summary>Ver los 30 afiches y descargar</summary>
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 xl:grid-cols-5">
             {afichesList.map((afiche, index) => (
               <Card
                 key={`${afiche.subtitle}-${index}`}
-                className="overflow-hidden hover:shadow-xl transition-shadow border-0 shadow-md group cursor-pointer"
-                onClick={() => openGallery(index)}
+                className="poster-index-card overflow-hidden"
               >
-                <div className="aspect-[3/4] bg-gray-100 overflow-hidden relative">
+                <button type="button" aria-label={`Ampliar afiche del artículo ${afiche.num}`} onClick={() => openGallery(index)} className="group relative block aspect-[3/4] w-full overflow-hidden bg-black/30 focus-visible:outline focus-visible:-outline-offset-4 focus-visible:outline-amber-300">
                   <img loading="lazy" decoding="async"
                     src={
                       '/afiches/previews/' +
                       afiche.file.replace(/\.(jpg|png)$/i, '.webp')
                     }
-                    alt={afiche.subtitle}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    alt=""
+                    className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors flex items-center justify-center">
                     <div className="w-10 h-10 bg-white/80 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-lg">
@@ -2533,33 +2623,22 @@ function App() {
                       </svg>
                     </div>
                   </div>
-                </div>
+                </button>
                 <CardContent className="p-4">
-                  <p className="text-xs text-purple-600 font-semibold mb-1">
-                    {afiche.subtitle}
-                  </p>
-                  <h3 className="font-bold text-gray-900 text-sm mb-3 truncate">
-                    {afiche.title}
-                  </h3>
+                  <h3 className="mb-3 text-sm font-bold text-amber-200">Artículo {afiche.num}</h3>
                   <a
                     href={'/afiches/' + afiche.file}
                     download={afiche.file}
-                    className="block w-full"
-                    onClick={(e) => e.stopPropagation()}
+                    className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-white underline-offset-4 hover:underline focus-visible:outline-amber-300"
                   >
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="w-full text-purple-600 border-purple-600 hover:bg-purple-50 text-xs"
-                    >
-                      <Download className="w-3 h-3 mr-1" />
-                      Descargar
-                    </Button>
+                    <Download className="h-4 w-4" aria-hidden="true" />
+                    Descargar
                   </a>
                 </CardContent>
               </Card>
             ))}
           </div>
+          </details>
         </div>
       </section>
 
@@ -4291,10 +4370,10 @@ function App() {
             className="max-w-4xl max-h-[85vh] w-full flex flex-col items-center"
             onClick={(e) => e.stopPropagation()}
           >
-            <img loading="lazy" decoding="async"
+            <img key={selectedAficheIndex} decoding="async"
               src={'/afiches/' + afichesList[selectedAficheIndex].file}
               alt={afichesList[selectedAficheIndex].title}
-              className="max-w-full max-h-[75vh] object-contain rounded-lg shadow-2xl"
+              className="poster-expanded max-w-full max-h-[70dvh] object-contain rounded-lg shadow-2xl"
             />
             <div className="mt-4 text-center">
               <p className="text-white text-lg font-bold">

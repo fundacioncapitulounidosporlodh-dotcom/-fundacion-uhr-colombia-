@@ -50,6 +50,136 @@
   box-shadow: 0 7px 16px rgba(15, 23, 42, 0.12);
 }
 
+.poster-gallery {
+  color: #f8fafc;
+  background: radial-gradient(ellipse at 18% 32%, #202950 0%, transparent 49%),
+    radial-gradient(ellipse at 90% 64%, #3d243d 0%, transparent 56%), #0c101d;
+}
+
+.poster-heading, .poster-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(.55rem, 2vw, 1.25rem);
+}
+
+.poster-heading::before, .poster-heading::after {
+  content: '';
+  flex: 1 1 1.75rem;
+  max-width: 5rem;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #e8c981);
+}
+
+.poster-heading::after { transform: rotate(180deg); }
+
+.poster-stage {
+  --poster-width: clamp(12rem, 60vw, 22rem);
+  --poster-step: clamp(3.5rem, 19vw, 10rem);
+  position: relative;
+  isolation: isolate;
+  perspective: 900px;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 50rem;
+  height: calc(var(--poster-width) * 1.27 + 3.75rem);
+  overflow: hidden;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+
+.poster-slide {
+  --poster-shift: 0px;
+  --poster-depth: 0px;
+  --poster-angle: 0deg;
+  position: absolute;
+  top: .4rem;
+  left: 50%;
+  z-index: 3;
+  width: var(--poster-width);
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid #c9a96b;
+  color: #f8fafc;
+  background: #101421;
+  box-shadow: 0 12px 26px #03050d90;
+  transform: translateX(calc(-50% + var(--poster-shift) + var(--poster-drag, 0px))) translateZ(var(--poster-depth)) rotateY(var(--poster-angle));
+  transition: transform 430ms cubic-bezier(.2,.75,.25,1), opacity 320ms ease, border-color 320ms ease;
+}
+
+.poster-stage[data-dragging='true'] .poster-slide { transition: none; }
+.poster-slide[data-position='-1'], .poster-slide[data-position='1'] {
+  --poster-depth: -100px;
+  z-index: 2;
+  opacity: .66;
+  border-color: #8284a1;
+}
+
+.poster-slide[data-position='-1'] { --poster-shift: calc(-1 * var(--poster-step)); --poster-angle: 17deg; }
+.poster-slide[data-position='1'] { --poster-shift: var(--poster-step); --poster-angle: -17deg; }
+.poster-slide[data-position='-2'], .poster-slide[data-position='2'] {
+  --poster-depth: -220px;
+  opacity: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.poster-slide[data-position='-2'] { --poster-shift: calc(-1.4 * var(--poster-step)); --poster-angle: 25deg; }
+.poster-slide[data-position='2'] { --poster-shift: calc(1.4 * var(--poster-step)); --poster-angle: -25deg; }
+
+.poster-slide img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: contain;
+  background: #090c15;
+}
+
+.poster-caption {
+  display: flex;
+  height: 3.15rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem;
+  padding: .5rem .7rem;
+  text-align: left;
+}
+
+.poster-caption strong { color: #ffe5a6; font-size: .875rem; }
+.poster-caption > span { font-size: .75rem; }
+.poster-controls p { min-width: 8.5rem; text-align: center; font-weight: 600; }
+.poster-controls button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  background: #121827;
+  border: 1px solid #a68c5a;
+  border-radius: 50%;
+  color: #ffe5a6;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.poster-controls button:hover, .poster-index summary:hover { background: #30304a; }
+.poster-slide:focus-visible, .poster-controls button:focus-visible, .poster-index summary:focus-visible { outline: 2px solid #ffe5a6; outline-offset: 3px; }
+.poster-index summary {
+  width: fit-content;
+  margin: auto;
+  padding: .7rem 1rem;
+  border: 1px solid #a68c5a;
+  border-radius: 2rem;
+  color: #ffe5a6;
+  background: #121827;
+  font-weight: 600;
+  cursor: pointer;
+}
+.poster-index .poster-index-card { background: #151a2b; border: 1px solid #777189; color: #f8fafc; }
+.poster-expanded { animation: poster-reveal 230ms ease-out both; }
+@keyframes poster-reveal {
+  from { opacity: 0; transform: scale(.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     scroll-behavior: auto !important;
