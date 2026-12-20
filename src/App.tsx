@@ -148,8 +148,9 @@ function App() {
   const posterSwipeTime = useRef(-Infinity);
 
   useEffect(() => {
-    if (window.location.hash !== '#afiches') return;
-    const frame = requestAnimationFrame(() => document.getElementById('afiches')?.scrollIntoView());
+    const id = window.location.hash.slice(1);
+    if (!['afiches', 'descargas', 'ley-2252-parqueo'].includes(id)) return;
+    const frame = requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
     return () => cancelAnimationFrame(frame);
   }, []);
 
@@ -624,6 +625,10 @@ function App() {
           'participacion ciudadana',
           'embargos',
           'sentencia',
+          'ley 2252',
+          'comparendo',
+          'estacionamiento',
+          'parqueo',
         ],
       },
       {
@@ -2325,7 +2330,7 @@ function App() {
       {/* Descargas Section */}
       <section
         id="descargas"
-        className="py-20 bg-gradient-to-br from-blue-50 to-indigo-50"
+        className="scroll-mt-24 py-20 bg-gradient-to-br from-blue-50 to-indigo-50"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
@@ -2339,9 +2344,41 @@ function App() {
               Descargas
             </h2>
             <p className="text-gray-600 text-lg max-w-2xl mx-auto">
-              Materiales educativos oficiales de Unidos por los Derechos Humanos
+              Materiales educativos y recursos para ejercer tus derechos.
             </p>
           </div>
+
+          <article id="ley-2252-parqueo" aria-labelledby="titulo-ley-2252" className="mb-12 scroll-mt-28 overflow-hidden rounded-3xl border border-indigo-100 bg-white shadow-lg">
+            <div className="bg-gradient-to-br from-slate-950 to-blue-900 p-5 text-white sm:p-8">
+              <p className="mb-2 text-sm font-semibold uppercase tracking-widest text-amber-200">Guía ciudadana · Ley 2252 de 2022</p>
+              <h3 id="titulo-ley-2252" className="text-2xl font-bold sm:text-3xl">¿Me pueden poner un comparendo por parquear aquí?</h3>
+              <p className="mt-3 max-w-3xl text-base leading-relaxed text-blue-100">No basta con mirar si hay un letrero: primero identifica si el lugar ya está prohibido por el Código de Tránsito o si la restricción depende de una decisión de la autoridad. Esta ley modificó el artículo 112 y trata de reglas de señalización para el estacionamiento, no de todas las infracciones de tránsito.</p>
+              <a href="/ley-2252-de-2022.pdf" download className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-amber-300 px-4 py-3 font-bold text-slate-950 hover:bg-amber-200 focus-visible:outline focus-visible:outline-offset-4 focus-visible:outline-white">
+                <Download className="h-5 w-5" aria-hidden="true" /> Descargar la Ley 2252 (PDF)
+              </a>
+            </div>
+            <div className="p-5 text-slate-800 sm:p-8">
+              <div className="grid gap-4 md:grid-cols-3">
+                <div className="rounded-2xl border border-indigo-100 bg-indigo-50 p-4">
+                  <h4 className="mb-2 font-bold text-indigo-950">1. ¿La prohibición depende de una señal?</h4>
+                  <p className="leading-relaxed">La autoridad competente debe decidir la restricción y señalizarla y demarcarla en el lugar. La señalización debe indicar los días y horas en que aplica, salvo que la prohibición sea permanente por razones de seguridad debidamente justificadas.</p>
+                </div>
+                <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-4">
+                  <h4 className="mb-2 font-bold text-emerald-950">2. ¿Cuándo no procede por esa restricción?</h4>
+                  <p className="leading-relaxed">Si estacionaste en un tramo donde la prohibición depende de señalización y esta no existía en el lugar, el artículo 112 prevé que el comparendo por esa causa carece de validez, fuera de los supuestos del artículo 76. Si el aviso dice «lunes a viernes, de 7 a 9 a. m.», esa restricción no opera el domingo.</p>
+                </div>
+                <div className="rounded-2xl border border-amber-100 bg-amber-50 p-4">
+                  <h4 className="mb-2 font-bold text-amber-950">3. ¿Cuándo sí puede haber comparendo sin letrero?</h4>
+                  <p className="leading-relaxed">Algunas prohibiciones ya están expresas en el artículo 76. Por ejemplo, parquear sobre un andén, en una ciclorruta, en doble fila o frente a la entrada de un garaje. Ojo: el numeral 3 del mismo artículo sí exige indicación expresa de la restricción en vías principales y colectoras.</p>
+                </div>
+              </div>
+              <div className="mt-5 rounded-2xl border border-slate-200 p-4">
+                <h4 className="mb-2 font-bold text-slate-950">Si ya te hicieron un comparendo</h4>
+                <p className="leading-relaxed">El comparendo es una orden de citación, no una multa definitiva. Guarda fotos del sitio y de la señalización, revisa el lugar, el día, la hora y la infracción anotada, y consulta cuanto antes con el organismo de tránsito cómo comparecer y aportar tus pruebas. Si la prohibición depende de una decisión local, puedes pedir que te identifiquen la decisión y la señalización aplicable. No ignores la citación.</p>
+              </div>
+              <p className="mt-4 text-sm leading-relaxed text-slate-700">Información educativa; cada caso depende de los hechos, las pruebas y la norma aplicable. Fuentes: <a href="https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=189826" className="font-semibold text-blue-800 underline">Ley 2252 de 2022</a> y <a href="https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=5557" className="font-semibold text-blue-800 underline">Ley 769 de 2002, artículos 2, 76, 112 y 136</a>.</p>
+            </div>
+          </article>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[
