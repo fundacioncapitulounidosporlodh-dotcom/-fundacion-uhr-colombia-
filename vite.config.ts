@@ -4,7 +4,7 @@ import { defineConfig } from "vite"
 import { inspectAttr } from 'kimi-plugin-inspect-react'
 
 export default defineConfig({
-  base: '/-fundacion-uhr-colombia-/',
+  base: '/',
 
   plugins: [inspectAttr(), react()],
   resolve: {
