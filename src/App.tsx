@@ -149,7 +149,7 @@ function App() {
 
   useEffect(() => {
     const id = window.location.hash.slice(1);
-    if (!['afiches', 'descargas', 'ley-2252-parqueo'].includes(id)) return;
+    if (!['afiches', 'descargas', 'ley-2252-parqueo', 'alianza-asojem'].includes(id)) return;
     const frame = requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
     return () => cancelAnimationFrame(frame);
   }, []);
@@ -1335,42 +1335,37 @@ function App() {
             </div>
           </article>
 
-          {/* Noticia: ASOCOLCUL se une como aliado */}
-          <div className="bg-gradient-to-r from-green-900/80 to-blue-900/80 backdrop-blur-sm border border-green-500/30 rounded-2xl p-6 sm:p-8 mb-8 shadow-xl">
+          <article id="alianza-asojem" aria-labelledby="titulo-alianza-asojem" className="scroll-mt-28 bg-gradient-to-r from-green-900/80 to-blue-900/80 backdrop-blur-sm border border-green-500/30 rounded-2xl p-6 sm:p-8 mb-8 shadow-xl">
             <div className="flex flex-col sm:flex-row gap-6 items-start">
-              <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-full overflow-hidden shadow-lg border-2 border-white/20 flex-shrink-0 mx-auto sm:mx-0">
+              <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-white p-4 overflow-hidden shadow-lg border-2 border-white/20 flex-shrink-0 mx-auto sm:mx-0">
                 <img loading="lazy" decoding="async"
-                  src="/asocolcul.png"
-                  alt="ASOCOLCUL"
-                  className="w-full h-full object-cover"
+                  src="/logo-asojem.png"
+                  alt="Logo de ASOJEM"
+                  className="w-full h-full object-contain"
                 />
               </div>
               <div className="flex-1">
-                <div className="flex items-center gap-2 mb-3">
+                <div className="flex flex-wrap items-center gap-2 mb-3">
                   <span className="px-3 py-1 bg-green-600/30 text-green-300 text-xs font-bold rounded-full uppercase tracking-wide border border-green-500/30">
-                    Nueva Alianza
+                    Nueva alianza
                   </span>
-                  <span className="text-gray-400 text-sm">14 de agosto de 2026</span>
+                  <time dateTime="2026-12-21" className="text-gray-400 text-sm">21 de diciembre de 2026</time>
                 </div>
-                <h3 className="text-xl sm:text-2xl font-bold text-white mb-3">
-                  ASOCOLCUL se une como aliado a la Fundación Capítulo Unidos por los Derechos Humanos Colombia
+                <h3 id="titulo-alianza-asojem" className="text-xl sm:text-2xl font-bold text-white mb-3">
+                  ASOJEM se une a nuestra red de aliados
                 </h3>
                 <p className="text-gray-200 leading-relaxed mb-3">
-                  La <strong>Colombian Cultural Association of North Texas – ASOCOLCUL</strong>, organización dedicada a preservar y promover la cultura colombiana en el extranjero, fortaleciendo los lazos entre Colombia y la comunidad latina en Estados Unidos, se une como aliado de la Fundación Capítulo Unidos por los Derechos Humanos Colombia.
-                </p>
-                <p className="text-gray-200 leading-relaxed mb-3">
-                  Esta alianza representa un importante encuentro entre la cultura, la identidad, la solidaridad y la promoción de los derechos humanos, generando nuevos espacios de cooperación y participación entre las comunidades colombianas dentro y fuera del país.
+                  La Asociación de Jóvenes en Marcha (ASOJEM) forma líderes juveniles en Santiago de Cali e impulsa iniciativas comunitarias de construcción de paz, cuidado del medio ambiente y bienestar animal.
                 </p>
                 <p className="text-gray-200 leading-relaxed mb-4">
-                  Desde la Fundación Capítulo Unidos por los Derechos Humanos Colombia damos la bienvenida a ASOCOLCUL y agradecemos su disposición para sumar esfuerzos en la construcción de iniciativas que contribuyan al fortalecimiento de los valores culturales, la integración comunitaria y la defensa y promoción de los derechos humanos.
+                  La Fundación Capítulo Unidos por los Derechos Humanos Colombia da la bienvenida a ASOJEM. Esta alianza suma el trabajo de las juventudes a nuestra labor por los derechos humanos y la participación ciudadana.
                 </p>
-                <div className="flex items-center gap-2 text-green-300 font-bold text-lg">
-                  <span>🤝</span>
-                  <span>¡Bienvenidos a esta alianza! Juntos seguimos construyendo puentes entre Colombia y el mundo.</span>
-                </div>
+                <a href="/aliados/" className="inline-flex items-center gap-2 font-bold text-green-300 hover:text-green-200">
+                  Conoce nuestra red de aliados <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </a>
               </div>
             </div>
-          </div>
+          </article>
 
           {/* Nota de solidaridad */}
           <div className="bg-gradient-to-r from-blue-900/80 to-red-900/80 backdrop-blur-sm border border-yellow-500/30 rounded-2xl p-6 sm:p-8 mb-8 shadow-xl">
