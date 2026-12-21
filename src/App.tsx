@@ -513,6 +513,9 @@ function App() {
 
   // Scroll animations - reveal sections on scroll
   useEffect(() => {
+    const root = document.getElementById('root');
+    if (!root || typeof IntersectionObserver === 'undefined') return;
+
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -525,10 +528,14 @@ function App() {
       { threshold: 0.05, rootMargin: '0px 0px -30px 0px' }
     );
 
-    const sections = document.querySelectorAll('.scroll-animate');
+    root.classList.add('has-scroll-animations');
+    const sections = root.querySelectorAll('.scroll-animate');
     sections.forEach((section) => observer.observe(section));
 
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      root.classList.remove('has-scroll-animations');
+    };
   }, []);
 
   const scrollToSection = (id: string) => {
@@ -2903,7 +2910,6 @@ function App() {
                 <form
                   name="afiliacion"
                   method="POST"
-                  data-netlify="true"
                   onSubmit={handleFormSubmit}
                   className="space-y-5"
                 >
@@ -4075,7 +4081,6 @@ function App() {
                 <form
                   name="contacto"
                   method="POST"
-                  data-netlify="true"
                   onSubmit={handleContactoSubmit}
                   className="space-y-4"
                 >
